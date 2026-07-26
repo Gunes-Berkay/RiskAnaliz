@@ -1,0 +1,43 @@
+{
+  "standard": "OWASP Top 10 - 2025/2021",
+  "title": "Web Application Security Risks",
+  "risks": [
+    {
+      "code": "A01",
+      "name": "Broken Access Control (Kırık Erişim Kontrolü)",
+      "description": "Kullanıcıların yetkileri dışındaki kaynaklara erişebilmesi veya yetki yükseltebilmesi.",
+      "mitigation": "Rol tabanlı erişim kontrolü (RBAC), JWT doğrulama, API uç noktalarında sıkı yetkilendirme kontrolü."
+    },
+    {
+      "code": "A02",
+      "name": "Cryptographic Failures (Kriptografik Hatalar / Veri Sızıntısı)",
+      "description": "Hassas verilerin (şifreler, kredi kartı, kişisel veriler) şifrelenmeden veya zayıf şifrelemeyle saklanması ve iletilmesi.",
+      "mitigation": "TLS/HTTPS kullanımı, veritabanında AES-256 şifreleme, hassas verilerin loglanmaması."
+    },
+    {
+      "code": "A03",
+      "name": "Injection (Enjeksiyon - SQLi, XSS, Command Injection)",
+      "description": "Kullanıcı girdilerinin temizlenmeden (sanitization) doğrudan veritabanı veya komut satırına gönderilmesi.",
+      "mitigation": "Parameterized queries (ORM/PreparedStatement kullanımı), Girdi doğrulama ve XSS filtrelemesi."
+    },
+    {
+      "code": "A04",
+      "name": "Insecure Design (Güvenliksiz Tasarım)",
+      "description": "Mimari aşamasında güvenlik risklerinin göz ardı edilmesi, tehdit modellemesi yapılmaması.",
+      "mitigation": "Tasarım aşamasında tehdit modellemesi, güvenli varsayılanlar (secure by default) kurgusu."
+    },
+    {
+      "code": "A05",
+      "name": "Security Misconfiguration (Güvenlik Yapılandırma Hatası)",
+      "description": "Sunucu, veritabanı veya bulut yapılandırmalarında varsayılan şifrelerin bırakılması, gereksiz portların açık olması.",
+      "mitigation": "Sıkılaştırılmış sunucu ayarları (Hardening), otomatik yapılandırma taramaları, hata mesajlarında sistem detaylarının gizlenmesi."
+    },
+    {
+      "code": "A06",
+      "name": "Vulnerable and Outdated Components (Zafiyetli ve Eski Bileşenler)",
+      "description": "Güncel olmayan kütüphane, paket (npm, pip vb.) veya işletim sistemi kullanımı.",
+      "mitigation": "Bağımlılık taramaları (npm audit, Snyk vb.), sürekli paket güncellemeleri."
+    }
+  ],
+  "guidelines_for_llm": "Eğer projenin teknolojileri arasında Web, Node.js, React, Veritabanı veya API geçiyorsa, OWASP Top 10 maddelerinden projeye uygulanabilir olanları (özellikle Erişim Kontrolü, Veri Güvenliği ve Enjeksiyon) mutlaka denetleyin ve önerilerde bulunun."
+}

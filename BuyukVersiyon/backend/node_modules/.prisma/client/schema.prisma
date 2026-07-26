@@ -1,0 +1,77 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id         String    @id @default(uuid())
+  name       String
+  username   String    @unique
+  department String
+  role       String    @default("Risk Analisti")
+  projects   Project[]
+  createdAt  DateTime  @default(now())
+}
+
+model Project {
+  id           String             @id @default(uuid())
+  userId       String
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectName  String
+  department   String
+  teamSize     String?
+  duration     String?
+  technologies String?
+  budget       String?
+  riskScore    Int                @default(0)
+  status       String             @default("Analiz Edildi")
+  risks        RiskItem[]
+  mitigations  MitigationAction[]
+  createdAt    DateTime           @default(now())
+}
+
+model RiskItem {
+  id                 String   @id @default(uuid())
+  projectId          String
+  project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  code               String?
+  name               String
+  category           String
+  description        String
+  likelihood         Int      @default(1)
+  financialImpact    Int      @default(1)
+  operationalImpact  Int      @default(1)
+  reputationalImpact Int      @default(1)
+  detectability      Int      @default(1)
+  score              Int      @default(1)
+  residualScore      Int      @default(1)
+  riskLevel          String   @default("Düşük")
+  source             String   @default("AI")
+  createdAt          DateTime @default(now())
+}
+
+model MitigationAction {
+  id                    String   @id @default(uuid())
+  projectId             String
+  project               Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title                 String
+  responsiblePerson     String
+  targetDate            String?
+  status                String   @default("Beklemede") // Beklemede, Devam Ediyor, Tamamlandı
+  expectedRiskReduction Int      @default(0)
+  createdAt             DateTime @default(now())
+}
+
+model KnowledgeDocument {
+  id         String   @id @default(uuid())
+  title      String
+  category   String   @default("Kurumsal Politika")
+  fileName   String
+  content    String
+  uploadedBy String?
+  createdAt  DateTime @default(now())
+}

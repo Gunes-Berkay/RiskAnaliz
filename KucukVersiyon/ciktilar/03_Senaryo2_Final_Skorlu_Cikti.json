@@ -1,0 +1,116 @@
+{
+  "scenario": "Scenario 2 - Final Report",
+  "projectName": "Akıllı E-Ticaret Ödeme ve Stok Modülü",
+  "summary": "Bu nihai risk analizi raporu, 'Akıllı E-Ticaret Ödeme ve Stok Modülü' projesinin teknik, operasyonel ve güvenlik mimarisini bütünsel bir yaklaşımla değerlendirmek amacıyla ISO 31000, PMBOK ve OWASP standartlarına uygun olarak hazırlanmıştır. Kullanıcı tarafından iletilen yoğun trafikli veritabanı kilitlenmeleri ve 3D Secure ödeme entegrasyon eksiklikleri; AI tarafından önerilen API DoS zafiyetleri, S3 güvenlik yapılandırmaları, Redis/PostgreSQL senkronizasyon problemleri (Race Condition), tekil kaynak bağımlılığı ve felaket kurtarma süreçleriyle entegre edilmiştir. Toplam 7 risk kalemi puanlanmış; 2 adet Kritik ve 5 adet Orta seviye risk için önleyici ve düzeltici kurumsal aksiyon planları tanımlanmıştır.",
+  "totalRisks": 7,
+  "highRiskCount": 2,
+  "mediumRiskCount": 5,
+  "lowRiskCount": 0,
+  "risks": [
+    {
+      "id": "R01",
+      "name": "Yoğun Trafik Dönemlerinde Veritabanı Kilitlenmesi ve Hizmet Dışı Kalması",
+      "category": "Teknik",
+      "source": "Kullanıcı Analizi",
+      "description": "Yoğun kampanya günlerinde anlık yüksek sorgu trafiği ve indeksleme/bağlantı havuzu yetersizlikleri sebebiyle PostgreSQL veritabanının kilitlenmesi veya çökmesi, sonucunda e-ticaret sisteminin tamamen durması ve yüksek finansal kayıp yaşanması.",
+      "likelihood": 4,
+      "impact": 5,
+      "score": 20,
+      "riskLevel": "Kritik (13-25 arası)",
+      "mitigation": [
+        "Önleyici: Veritabanı bağlantı havuzu (Connection Pool) yapılandırılmalı, kritik stok sorguları indekslenmeli ve okuma yükünü hafifletmek için Read-Replica mimarisine geçilmelidir.",
+        "Düzeltici: Aşırı yük durumunda otomatik ölçeklenme (Auto-scaling) tetiklenmeli ve bağlantı zaman aşımları yönetilerek yavaş sorgular otomatik kesilmelidir."
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "3D Secure Ödeme Entegrasyonunda Zaman Aşımı ve Sipariş Kaybı",
+      "category": "Operasyonel",
+      "source": "Kullanıcı Analizi",
+      "description": "Kredi kartı ile ödeme adımlarında banka 3D Secure entegrasyon servislerindeki gecikmeler veya zaman aşımları sebebiyle ödemesi alınan siparişlerin veritabanında 'başarısız' görünmesi veya kaybolması sonucunda müşteri mağduriyeti ve finansal mutabakat sorunları oluşması.",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "riskLevel": "Orta (6-12 arası)",
+      "mitigation": [
+        "Önleyici: Ödeme adımlarında asenkron web-hook mekanizması ve Idempotency-Key kullanımı kurgulanmalı, zaman aşımı süreleri optimize edilmelidir.",
+        "Düzeltici: Ödeme alınıp siparişi oluşturulamayan durumları anlık tespit eden ve otomatik mutabakat/sipariş kurtarma sağlayan arka plan servisi çalıştırılmalıdır."
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "Ödeme ve Stok API'lerinde Rate Limiting Eksikliği ve DoS Saldırı Riski",
+      "category": "Güvenlik",
+      "source": "AI Önerisi",
+      "description": "Node.js altyapısıyla geliştirilen API uç noktalarında istek sınırlaması bulunmaması sebebiyle kötü niyetli botların stok API'lerine aşırı yüklenmesi veya brute-force ödeme denemeleri yapması sonucunda sistemin servis dışı kalması ve stok manipülasyonu yaşanması.",
+      "likelihood": 4,
+      "impact": 4,
+      "score": 16,
+      "riskLevel": "Kritik (13-25 arası)",
+      "mitigation": [
+        "Önleyici: Node.js/Express katmanında 'express-rate-limit' kütüphanesi ve AWS WAF kullanarak API IP/kullanıcı bazlı istek limitleri tanımlanmalıdır.",
+        "Düzeltici: Şüpheli IP trafiğini otomatik tespit edip karantinaya alan alarm ve engelleme mekanizmaları devreye alınmalıdır."
+      ]
+    },
+    {
+      "id": "R04",
+      "name": "AWS S3 Depolama Yapılandırma Hatası ve Veri Sızıntısı Riski (OWASP A05)",
+      "category": "Güvenlik",
+      "source": "AI Önerisi",
+      "description": "AWS S3 kullanımında yetersiz IAM politikaları veya açık S3 bucket konfigürasyonları sebebiyle hassas müşteri/fatura veya sistem dosyalarının kamuya açık hale gelmesi ve bunun sonucunda KVKK/GDPR ihlali ile yasal yaptırımlarla karşılaşılması.",
+      "likelihood": 2,
+      "impact": 5,
+      "score": 10,
+      "riskLevel": "Orta (6-12 arası)",
+      "mitigation": [
+        "Önleyici: AWS S3 'Block Public Access' özelliği aktif edilmeli, dosyalar varsayılan olarak private tutulmalı ve erişimler IAM rolleri ve Pre-Signed URL'ler ile sınırlandırılmalıdır.",
+        "Düzeltici: AWS Config ve GuardDuty ile düzenli güvenlik taramaları çalıştırılarak yetki ihlalleri anında tespit edilip engellenmelidir."
+      ]
+    },
+    {
+      "id": "R05",
+      "name": "Redis Önbellek ve PostgreSQL Stok Senkronizasyon Kaybı (Race Condition)",
+      "category": "Teknik",
+      "source": "AI Önerisi",
+      "description": "Yoğun kampanya anında aynı stok verisinin Redis ve PostgreSQL tarafında eşzamanlı güncellenmesi sırasında yarış durumu (Race Condition) yaşanması sebebiyle var olmayan stokların satılması (Overselling) ve operasyonel iptal maliyeti doğması.",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "riskLevel": "Orta (6-12 arası)",
+      "mitigation": [
+        "Önleyici: Stok düşme işlemlerinde Redis üzerinde 'Distributed Lock' (Redlock algoritması) uygulanmalı ve veritabanı seviyesinde atomik (ACID) işlemler kullanılmalıdır.",
+        "Düzeltici: Redis ve PostgreSQL arasındaki stok uyumsuzluklarını arka planda periyodik olarak tarayıp düzelten senkronizasyon (Reconciliation) servisi yazılmalıdır."
+      ]
+    },
+    {
+      "id": "R06",
+      "name": "Kritik Rollerde Tekil Personel Bağımlılığı (Single Point of Failure)",
+      "category": "Operasyonel",
+      "source": "AI Önerisi",
+      "description": "Proje ekibinde tek bir DevOps mühendisinin bulunması sebebiyle, kriz veya canlıya çıkış anında bu personelin işten ayrılması, izinli veya erişilemez olması durumunda altyapı kesintilerine müdahale edilememesi ve yayının durması.",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "riskLevel": "Orta (6-12 arası)",
+      "mitigation": [
+        "Önleyici: Backend geliştiricilerden en az birine temel CI/CD, AWS ve Redis/PostgreSQL altyapı müdahale yetkileri ve eğitimi verilerek 'Cross-Training' sağlanmalıdır.",
+        "Düzeltici: Tüm altyapı dağıtım adımları 'Infrastructure as Code' (Terraform/CloudFormation) ile dokümante edilip otomatize edilmelidir."
+      ]
+    },
+    {
+      "id": "R07",
+      "name": "Veritabanı Otomatik Yedekleme ve Felaket Kurtarma (DR) Eksikliği",
+      "category": "Operasyonel",
+      "source": "AI Önerisi",
+      "description": "PostgreSQL veritabanında felaket kurtarma ve otomatik yedekleme senaryolarının eksikliği sebebiyle olabilecek bir veri merkezi arızası veya mantıksal veri bozulması sonucunda sipariş ve stok verilerinin kalıcı olarak kaybolması.",
+      "likelihood": 2,
+      "impact": 5,
+      "score": 10,
+      "riskLevel": "Orta (6-12 arası)",
+      "mitigation": [
+        "Önleyici: PostgreSQL için Multi-AZ (Çoklu Bölge) mimarisi kurulmalı, günlük otomatik snapshot ve point-in-time recovery (PITR) yedekleme stratejisi aktif edilmelidir.",
+        "Düzeltici: Belirli periyotlarla Felaket Kurtarma (DR) simülasyonları ve yedekten geri dönme (Restore) testleri yapılmalıdır."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "scenario": "Scenario 2 - Suggestions",
+  "projectName": "Akıllı E-Ticaret Ödeme ve Stok Modülü",
+  "analysisSummary": "Kullanıcının sunduğu risk analizi, yüksek trafikli kampanya dönemlerindeki veritabanı kilitlenmesi ve ödeme entegrasyonu (3D Secure) zaman aşımı gibi iki kritik operasyonel noktaya doğru bir şekilde odaklanmıştır. Ancak analiz; OWASP web güvenliği standartları (S3 erişim güvenliği, API rate limiting), mimari veri bütünlüğü (Redis/PostgreSQL stok senkronizasyonu), felaket kurtarma (backup/DR) ve yönetsel/insan kaynakları (tekil personel bağımlılığı) gibi teknik ve organizasyonel kör noktaları gözden kaçırmıştır.",
+  "suggestions": [
+    {
+      "id": "S01",
+      "title": "Ödeme ve Stok API'lerinde Rate Limiting ve DoS Koruması Eksikliği",
+      "category": "Güvenlik",
+      "reason": "Node.js altyapısıyla geliştirilen ödeme ve stok API uç noktalarında aşırı istek sınırlaması (Rate Limiting) bulunmaması, bot saldırılarına ve stok manipülasyonuna davetiye çıkarır.",
+      "potentialRisk": "Kötü niyetli aktörlerin yetkisiz botlar ile stok API'lerine aşırı yüklenmesi veya brute-force ödeme denemeleri yapması sebebiyle servis dışı kalma (DoS) veya stok tutarsızlığı yaşanarak finansal kayıp ve itibar kaybı oluşması.",
+      "recommendedMitigation": [
+        "Önleyici: Node.js/Express katmanında 'express-rate-limit' kütüphanesi ve AWS WAF kullanarak API IP/kullanıcı bazlı istek limitleri tanımlanmalıdır.",
+        "Düzeltici: Şüpheli IP trafiğini otomatik tespit edip karantinaya alan alarm ve engelleme mekanizmaları devreye alınmalıdır."
+      ],
+      "defaultSelected": true
+    },
+    {
+      "id": "S02",
+      "title": "AWS S3 Nesne Depolama Güvenlik Yapılandırma Hatası (A05: Security Misconfiguration)",
+      "category": "Güvenlik",
+      "reason": "Projede AWS S3 kullanımı yer almaktadır; yetersiz IAM politikaları veya açık S3 bucket konfigürasyonları veri sızıntısına yol açabilir.",
+      "potentialRisk": "AWS S3 erişim izinlerinin ve IAM rollerinin en az yetki (Least Privilege) prensibine göre ayarlanmaması sebebiyle hassas müşteri/fatura veya sistem dosyalarının kamuya açık hale gelmesi ve bunun sonucunda KVKK/GDPR ihlali ve yasal yaptırımlarla karşılaşılması.",
+      "recommendedMitigation": [
+        "Önleyici: AWS S3 'Block Public Access' özelliği aktif edilmeli, dosyalar varsayılan olarak private tutulmalı ve erişimler IAM rolleri ve Pre-Signed URL'ler ile sınırlandırılmalıdır.",
+        "Düzeltici: AWS Config ve GuardDuty ile düzenli güvenlik taramaları çalıştırılarak yetki ihlalleri anında tespit edilip engellenmelidir."
+      ],
+      "defaultSelected": true
+    },
+    {
+      "id": "S03",
+      "title": "Redis Önbellek ile PostgreSQL Veritabanı Arasında Stok Senkronizasyon Kaybı (Race Condition)",
+      "category": "Altyapı",
+      "reason": "Yüksek performans için Redis, ana veri için PostgreSQL kullanılan stok modüllerinde eşzamanlı satın almalarda yarış durumu (Race Condition) riski yüksektir.",
+      "potentialRisk": "Yoğun kampanya anında aynı stok verisinin Redis ve PostgreSQL tarafında eşzamanlı güncellenmesi sırasında çakışma yaşanması sebebiyle var olmayan stokların satılması (Overselling) ve bunun sonucunda müşteri mağduriyeti ve operasyonel iptal maliyeti doğması.",
+      "recommendedMitigation": [
+        "Önleyici: Stok düşme işlemlerinde Redis üzerinde 'Distributed Lock' (Redlock algoritması) uygulanmalı ve veritabanı seviyesinde atomik (ACID) işlemler kullanılmalıdır.",
+        "Düzeltici: Redis ve PostgreSQL arasındaki stok uyumsuzluklarını arka planda periyodik olarak tarayıp düzelten senkronizasyon (Reconciliation) servisi yazılmalıdır."
+      ],
+      "defaultSelected": true
+    },
+    {
+      "id": "S04",
+      "title": "Kritik Rollerde (DevOps/PM) Tekil Personel Bağımlılığı (Single Point of Failure)",
+      "category": "Yönetimsel",
+      "reason": "PMBOK standartlarına göre 6 kişilik küçük bir takımda tek bir DevOps mühendisinin bulunması ciddi bir operasyonel kaynak riskidir.",
+      "potentialRisk": "Canlıya çıkış veya kriz anında (örn. kampanya günü) tek DevOps mühendisinin işten ayrılması, izinli veya erişilemez olması sebebiyle altyapı kesintilerine müdahale edilememesi ve yayının durması.",
+      "recommendedMitigation": [
+        "Önleyici: Backend geliştiricilerden en az birine temel CI/CD, AWS ve Redis/PostgreSQL altyapı müdahale yetkileri ve eğitimi verilerek 'Cross-Training' sağlanmalıdır.",
+        "Düzeltici: Tüm altyapı dağıtım adımları 'Infrastructure as Code' (Terraform/CloudFormation) ile dokümante edilip otomatize edilmelidir."
+      ],
+      "defaultSelected": true
+    },
+    {
+      "id": "S05",
+      "title": "Veritabanı Otomatik Yedekleme ve Felaket Kurtarma (Disaster Recovery) Eksikliği",
+      "category": "Altyapı",
+      "reason": "ISO 31000 kapsamında iş sürekliliği için PostgreSQL üzerinde felaket kurtarma ve otomatik yedekleme senaryolarının kurgulanmış olması zorunludur.",
+      "potentialRisk": "Sistemde oluşabilecek fiziksel bir veri merkezi arızası veya mantıksal veri bozulması sebebiyle sipariş ve stok verilerinin kalıcı olarak kaybolması ve sistemin saatlerce/günlerce hizmet verememesi.",
+      "recommendedMitigation": [
+        "Önleyici: PostgreSQL için Multi-AZ (Çoklu Bölge) mimarisi kurulmalı, günlük otomatik snapshot ve point-in-time recovery (PITR) yedekleme stratejisi aktif edilmelidir.",
+        "Düzeltici: Belirli periyotlarla Felaket Kurtarma (DR) simülasyonları ve yedekten geri dönme (Restore) testleri yapılmalıdır."
+      ],
+      "defaultSelected": true
+    }
+  ]
+}

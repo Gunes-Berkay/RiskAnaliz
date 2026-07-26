@@ -1,0 +1,321 @@
+====================================================================================================
+               🚀 ANTIGRAVITY RİSKAI — BÜTÜN SİSTEMİN DETAYLI KOD HARİTASI VE AKIŞ ŞEMALARI 🚀
+====================================================================================================
+
+Bu doküman (kodharitasi.txt), kurumsal risk yönetim platformu Antigravity RiskAI'ın tüm kod altyapısını, 
+dizin yapısını, katmanlar arası veri haberleşmesini, 4-Ajanlı Yapay Zeka orkestrasyonunu, RAG bilgi bankası 
+algoritmalarını, 5-boyutlu skorlama matematiğini ve kullanım senaryolarına ait detaylı akış şemalarını kapsar.
+
+====================================================================================================
+BÖLÜM 1: GENEL VİZYON VE PROJE DİZİN MİMARİSİ (DIRECTORY MAP & FILE DESCRIPTIONS)
+====================================================================================================
+
+Proje root dizini altında iki ana versiyon barındırır:
+1. /KucukVersiyon (MVP)  -> Temel risk denetimi, 2-aşama akışı, 5x5 matris ve temel DOCX/PDF üretimi.
+2. /BuyukVersiyon (Enterprise) -> 4-Ajanlı AI Orkestrasyonu, SQLite Kurumsal Hafıza, 5-Boyutlu Skorlama, Kanban & 360° Matris.
+
+--- 📂 BuyukVersiyon/backend (Express.js Kurumsal API Sunucusu — Port 5000) ---
+├── package.json                   -> Node.js bağımlılıkları (express, @prisma/client, @google/generative-ai, docx, pdfmake, exceljs, multer, cors, dotenv).
+├── prisma/
+│   ├── schema.prisma              -> Veritabanı İlişkisel Şeması (User, Project, RiskItem, MitigationAction, KnowledgeDocument).
+│   └── dev.db                     -> SQLite ilişkisel veritabanı dosyası (Kurumsal Hafıza).
+├── src/
+│   ├── server.js                  -> Express sunucusu ana giriş noktası (CORS, Express JSON/URLEncoded body parser, Route tanımları).
+│   ├── config/
+│   │   ├── db.js                  -> Prisma Client tekil oturum (Singleton connection pool) ve İlk Kurumsal Seeder (Otomatik Kullanıcı Tohumlama).
+│   │   └── llmConfig.js           -> Google GenAI istemcisi yapılandırması (GEMINI_API_KEY ve gemini-3.6-flash modeli).
+│   ├── controllers/               -> HTTP İsteklerini (Request/Response) karşılayan REST API Denetleyicileri:
+│   │   ├── userController.js      -> GET /api/users (Kullanıcı profillerini listeleme).
+│   │   ├── projectController.js   -> GET/POST/PUT /api/projects (Projeleri listeleme, silme, Kanban durum güncelleme).
+│   │   ├── agentController.js     -> POST /api/agents/step1, step2, step3 (4-Ajanlı denetim akışını tetikleme) & GET/POST /api/agents/docs (RAG yükleme).
+│   │   └── reportController.js    -> GET /api/reports/docx, pdf, excel (Kurumsal raporları oluşturup streaming ile indirme).
+│   ├── routes/                    -> API Yönlendiricileri (index.js, userRoutes.js, projectRoutes.js, agentRoutes.js, reportRoutes.js).
+│   ├── services/
+│   │   ├── documentParser.js      -> Multer ile yüklenen dosyaları (.docx, .pdf, .txt, .json, .md) okuyup saf metne dönüştüren parser.
+│   │   ├── ragEngine.js           -> Dinamik Semantik RAG Motoru (Proje kelimelerine göre statik standartlar ve DB'deki RAG dokümanlarını ayıqlar).
+│   │   ├── docxEnterpriseService.js -> Kurumsal şablonlu, kapaklı, tabelli Word (.docx) rapor üretme motoru.
+│   │   ├── pdfEnterpriseService.js  -> Renk zonlu (Kırmızı/Turuncu/Yeşil), yerleşik Helvetica fontlu PDF üretme motoru.
+│   │   ├── excelService.js        -> ExcelJS ile 3 sekmeli (Özet, Riskler, Aksiyon Planı) ve formüllü çalışma kitabı (.xlsx) üreticisi.
+│   │   └── agents/                -> 4-Ajanlı Yapay Zeka ve Çoklu Ajan Orkestratörü:
+│   │       ├── llmClient.js       -> Gemini API çağrılarını JSON formatında yapan hata toleranslı sarıcı (Wrapper).
+│   │       ├── agentOrchestrator.js -> Ajanları sırayla çalıştıran, bağlamı taşıyan ve sonuçları Prisma ile DB'ye kaydeden beyin servis.
+│   │       ├── profilerAgent.js   -> [AGENT 1] Kullanıcı kimliğini, departmanını ve DB'deki geçmiş projelerden "Lessons Learned" hafızasını çeker.
+│   │       ├── gapAnalyzerAgent.js-> [AGENT 2] Seçilen standartlar ve RAG bağlamıyla projeyi denetler, gözden kaçan kör noktaları bulur.
+│   │       ├── interviewerAgent.js-> [AGENT 3] Mimari belirsizlikleri netleştirmek için 3 adet dinamik mülakat sorusu ve seçenekler üretir.
+│   │       └── scorerAgent.js     -> [AGENT 4] Tüm riskleri 5 ayrı boyutta puanlar, kalıntı riski hesaplar ve Kanban aksiyonları planlar.
+│   ├── knowledge/
+│   │   └── standards.json         -> 6 Büyük Standart (ISO 31000, OWASP Top 10, ISO 27001, PMBOK, COBIT, NIST) tam veritabanı.
+│   └── ontology/
+│       └── riskTree.json          -> Proje teknolojileri/departmanları ile risk kategorilerini eşleştiren hiyerarşik taksonomi ağacı.
+
+--- 📂 BuyukVersiyon/frontend (Vite + React Glassmorphism Kullanıcı Arayüzü — Port 3000) ---
+├── index.html                     -> Ana HTML şablonu (Google Fonts: Outfit / Inter entegrasyonu).
+├── package.json                   -> Frontend bağımlılıkları (react, react-dom, recharts, lucide-react, axios, canvas-confetti).
+├── vite.config.js                 -> Vite geliştirici sunucu yapılandırması (port: 3000).
+└── src/
+    ├── main.jsx                   -> React DOM kök bağlayıcı.
+    ├── App.jsx                    -> Ana durum (State) yöneticisi, ekran rotasyonu ve API iletişim koordinatörü.
+    ├── index.css                  -> Kurumsal Tasarım Sistemi (CSS Değişkenleri, Glassmorphism, Dark/Light Mode, Kayan CSS Animasyonları).
+    └── components/                -> Modüler React Bileşenleri:
+        ├── Navbar.jsx             -> Üst navigasyon barı (Kullanıcı profili değiştirici, Dark Mode switch, Yeni Analiz butonu).
+        ├── HomeDashboard.jsx      -> Ana sayfa, kurumsal KPI kartları, veritabanına kayıtlı geçmiş projeler tablosu ve rapor indiriciler.
+        ├── ProjectStepForm.jsx    -> [Adım 1] Proje kimliği, departmanı, teknolojileri, bütçesi ve serbest metin risk formu.
+        ├── RagDocUploader.jsx     -> [Adım 2] Standart seçici check-box'lar ve kuruma özel politika (.pdf/.docx/.txt) yükleme alanı.
+        ├── AiInterviewChat.jsx    -> [Adım 3] Agent 3'ün ürettiği mülakat soruları ve tıklanabilir hızlı seçeneklerle AI sohbet ekranı.
+        ├── EnterpriseSuggestionsPanel.jsx -> [Adım 4] Agent 2'nin bulduğu kör nokta önerilerini onaylama panosu.
+        ├── EnterpriseRiskMatrix.jsx -> [Adım 5] Recharts 360° Tehdit Radarı, 5-Boyutlu Bar Grafikleri ve Risk Kütüğü tablosu.
+        └── MitigationKanban.jsx   -> [Adım 5] Canlı sürükle-bırak (Beklemede -> Devam Ediyor -> Tamamlandı) Kanban aksiyon panosu.
+
+
+====================================================================================================
+BÖLÜM 2: KATMANLAR VE MODÜLLER ARASI İLETİŞİM MİMARİSİ (SYSTEM INTERCONNECTIONS)
+====================================================================================================
+
+Sistem 4 temel katman arasında kesin veri sözleşmeleriyle (JSON Payloads) haberleşir:
+
++--------------------------------------------------------------------------------------------------+
+| 1. KULLANICI ARAYÜZÜ KATMANI (Frontend - React + Vite / Port: 3000)                              |
+|    - Kullanıcı girdileri, dosya yüklemeleri, mülakat seçimleri ve Kanban durum değişiklikleri.   |
++--------------------------------------------------------------------------------------------------+
+                                  |                     ^
+         REST API (HTTP POST/PUT) |                     | JSON Yanıtları / Binary Rapor Stream
+                                  v                     |
++--------------------------------------------------------------------------------------------------+
+| 2. KONTROLCÜ & ROTA KATMANI (Backend Controllers & Routers / Port: 5000)                         |
+|    - agentController.js -> Denetim adımlarını karşılar ve Ajan Orkestratörüne devreder.         |
+|    - reportController.js -> İndirme isteklerini karşılar, Buffer oluşturup Content-Disposition   |
+|      başlığı ile istemciye stream eder (Türkçe dosya adı sanitarizasyonu içerir).                |
+|    - projectController.js / userController.js -> CRUD ve Kanban durumlarını veritabanına işler.  |
++--------------------------------------------------------------------------------------------------+
+                                  |                     ^
+             İç Servis Çağrıları  |                     | İşlenmiş Analiz Verileri
+                                  v                     |
++--------------------------------------------------------------------------------------------------+
+| 3. AJAN ORKESTRATÖRÜ VE RAG MOTORU KATMANI (Multi-Agent & RAG Engine)                            |
+|    - agentOrchestrator.js -> Ajanları zincirleme (Chain-of-Thought) mantığıyla bağlar.           |
+|    - ragEngine.js -> Proje anahtar kelimelerini tarayarak hem statik standards.json dosyasından  |
+|      hem de DB'deki yüklenmiş dinamik politikalardan ilgili maddeleri ayıqlar.                   |
+|    - Google Gemini 3.6 Flash -> LLM API üzerinden JSON şemalı denetim ve mülakat çıktısı üretir. |
++--------------------------------------------------------------------------------------------------+
+                                  |                     ^
+               Prisma ORM Queries |                     | Veritabanı Kayıtları (Entities)
+                                  v                     |
++--------------------------------------------------------------------------------------------------+
+| 4. KURUMSAL HAFIZA VE VERİTABANI KATMANI (SQLite & Prisma ORM — dev.db)                          |
+|    - User (Analist kimliği ve departman bilgisi).                                                |
+|    - Project (Ana proje üst verisi, yönetici özeti, 5-boyutlu risk skoru ve durum).              |
+|    - RiskItem (Her bir riskin Olasılık, Finansal, Operasyonel, İtibar, Algılanabilirlik puanı).  |
+|    - MitigationAction (Kanban aksiyon kartları, sorumlular, takvim ve kalıntı risk düşüşü).      |
+|    - KnowledgeDocument (Arayüzden yüklenmiş kurumsal RAG politika metinleri).                    |
++--------------------------------------------------------------------------------------------------+
+
+
+====================================================================================================
+BÖLÜM 3: 5-BOYUTLU SKORLAMA VE KALINTI RİSK MATEMATİĞİ (5D SCORING FORMULAS)
+====================================================================================================
+
+Geleneksel (Küçük Versiyon) risk matrisi yalnızca Olasılık (1-5) x Etki (1-5) = Maksimum 25 Puan kullanırken;
+Büyük Versiyon (Enterprise) AGENT 4 (scorerAgent.js) aracılığı ile 5 Bağımsız Ölçüt üzerinden hesaplama yapar:
+
+1. Olasılık (Likelihood - L): Riskin gerçekleşme ihtimali (1: Çok Düşük ... 5: Kesin/Kaçınılmaz).
+2. Finansal Etki (Financial Impact - FI): Bütçe aşımı, para cezası veya gelir kaybı (1 ... 5).
+3. Operasyonel Etki (Operational Impact - OI): İş kesintisi, sistem durması veya takvim gecikmesi (1 ... 5).
+4. İtibar Etkisi (Reputational Impact - RI): Müşteri güven kaybı, marka zedelenmesi, yasal itibar cezası (1 ... 5).
+5. Algılanabilirlik (Detectability - D): Riskin oluştuğunda önceden veya anında fark edilebilme zorluğu 
+   (1: Anında Sistem Fark Eder ... 5: Gizli Kalır, Aylarca Tespit Edilemez).
+
+--- HESAPLAMA ALGORİTMASI ---
+Maksimum Etki (Max Impact - MI) = MAX(Finansal Etki, Operasyonel Etki, İtibar Etkisi)
+Ham Risk Skoru (Raw Score)        = Olasılık (L) x Maksimum Etki (MI)  [1 ile 25 Arası Puan]
+
+* Risk Seviyesi Puanleme Cetveli:
+  - Puan 15 - 25 : 🔴 KRİTİK RİSK (Acil üst yönetim müdahalesi zorunlu, Kanban'da kırmızı bayrak).
+  - Puan 10 - 14 : 🟠 YÜKSEK RİSK (Proje planına zorunlu azaltma önlemi eklenmeli).
+  - Puan  5 -  9 : 🟡 ORTA RİSK   (Periyodik izleme ve takvim tamponu eklenmeli).
+  - Puan  1 -  4 : 🟢 DÜŞÜK RİSK  (Kabul edilebilir risk iştahı zemininde rutin takip).
+
+* Kalıntı Risk (Residual Score) Hesaplaması:
+  Yapay zeka her risk için önerdiği önlem (Mitigation Action) tamamlandığında riskin kaç puana düşeceğini 
+  hesaplar: Kalıntı Skor = Ham Risk Skoru - Beklenen Düşüş (Expected Risk Reduction).
+
+
+====================================================================================================
+BÖLÜM 4: SENARYOLAR İLE UÇTAN UCA AKIŞ ŞEMALARI (SCENARIO FLOWCHARTS & CODE TRACES)
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+SENARYO 1: KÜÇÜK VERSİYON (MVP) — DOĞRUDAN FORMATLAMA VE RAPORLAMA AKIŞI
+----------------------------------------------------------------------------------------------------
+* Kullanım Amacı: Kullanıcı kendi yazdığı risk açıklamasına AI tarafından yeni risk eklenmesini istemez.
+  Sadece imla kurallarının düzeltilmesini, ISO 31000 Neden->Sonuç şablonuna sokulmasını ve DOCX/PDF 
+  olarak raporlanmasını ister.
+
+[AKIŞ ŞEMASI VE KOD TAKİBİ]:
+
+(1) Kullanıcı Formu Doldurur (Frontend / Wizard Adım 1 & 2):
+    - Proje Adı: "E-Ticaret Ödeme Modülü Yenilemesi"
+    - Risk Metni: "ödeme sayfasında siber saldırı olabilir bide veritabanı yavaş çalışırsa müşteriler gider"
+    - Senaryo Seçimi: Buton [Senaryo 1: Doğrudan Formatla] seçilir.
+         │
+         ▼
+(2) HTTP İstegi Gönderilir -> POST http://localhost:5000/api/analyze  (Body: { projectName, riskText, scenario: "scenario1" })
+         │
+         ▼
+(3) Backend Denetleyici -> riskController.js :: analyzeRisks() metodu tetiklenir.
+    - Gelen istek `scenario === "scenario1"` kontrolünden geçer.
+    - llmService.js :: formatRiskDirectly(riskText) fonksiyonu çağrılır.
+         │
+         ▼
+(4) Gemini LLM İsteği (gemini-3.6-flash) -> Sadece dilbilgisi düzeltme ve formatlama prompt'u iletilir:
+    - Kural: "Asla yeni risk ekleme! Gelen metindeki cümleleri profesyonel maddeler halinde biçimlendir."
+    - LLM Çıktısı (JSON):
+      [
+        { "name": "Ödeme Sayfası Siber Saldırı Riski", "category": "Güvenlik", "likelihood": 4, "impact": 5, "score": 20, "mitigation": "WAF ve DDoS koruması entegre edilmelidir." },
+        { "name": "Veritabanı Performans ve Yavaşlık Riski", "category": "Operasyonel", "likelihood": 3, "impact": 4, "score": 12, "mitigation": "Veritabanı indekslemesi ve önbellek (Redis) kullanılmalıdır." }
+      ]
+         │
+         ▼
+(5) Frontend Sunum -> App.jsx JSON yanıtını alır ve ekrana basar.
+    - Recharts `RiskMatrixChart.jsx` bileşeni (4,5) koordinatına Kırmızı, (3,4) koordinatına Turuncu nokta koyar.
+         │
+         ▼
+(6) Rapor İndirme -> Kullanıcı [Word (.docx) İndir] butonuna tıklar.
+    - GET /api/reports/docx/:id tetiklenir -> docxService.js tabloyu ve maddeleri kurumsal Word şablonuna döker -> İstemciye indirilir.
+
+
+----------------------------------------------------------------------------------------------------
+SENARYO 2: KÜÇÜK VERSİYON (MVP) — AI KÖR NOKTA DANIŞMANI İLE ANALİZ AKIŞI
+----------------------------------------------------------------------------------------------------
+* Kullanım Amacı: Kullanıcı projesinin teknolojilerini girer ve yapay zekanın arka plandaki RAG 
+  kütüphanesini kullanarak gözden kaçan tehlikeleri (Blind Spots) bulmasını ve önermesini ister.
+
+[AKIŞ ŞEMASI VE KOD TAKİBİ]:
+
+(1) Kullanıcı Formu Doldurur -> Proje Teknolojileri: "AWS S3, React, Node.js" | Senaryo: [Senaryo 2: AI Danışmanı].
+         │
+         ▼
+(2) HTTP İstegi -> POST http://localhost:5000/api/analyze (scenario: "scenario2", selectedStandards: ["owaspTop10", "iso31000"]).
+         │
+         ▼
+(3) RAG Bilgi Tarama -> ragService.js :: extractRelevantRules(technologies, standards) çalışır:
+    - "AWS S3" anahtar kelimesi tespit edilir -> owasp.json içerisinden "A01 Broken Access Control" ve "S3 Public Bucket" kuralları çekilir.
+         │
+         ▼
+(4) Gemini LLM Kör Nokta Tespiti -> LLM'e projenin metni ve RAG kuralları iletilir.
+    - LLM Çıktısı: Kullanıcının risklerine ek olarak 2 adet "Kör Nokta Önerisi (Suggested Gap)" döndürülür:
+      * Öneri 1: "AWS S3 Kovanlarının Yanlış Yapılandırılması (Public Access) Sonucu Veri Sızıntısı Riski."
+      * Öneri 2: "Node.js Bağımlılık Paketlerinde (npm vulnerability) Tedarik Zinciri Zafiyeti."
+         │
+         ▼
+(5) Öneri Onayı (Frontend) -> SuggestionsPanel.jsx ekranda açılır.
+    - Kullanıcı onay kutularıyla (check-box) önerileri inceler, kabul eder ve "Seçilenleri Ana Kütüğe Ekle" butonuna basar.
+         │
+         ▼
+(6) Skorlama ve Görselleştirme -> Tüm riskler 5x5 Scatter radarına yansıtılır ve DOCX/PDF olarak kurumsal formata dönüştürülür.
+
+
+----------------------------------------------------------------------------------------------------
+SENARYO 3: BÜYÜK VERSİYON (ENTERPRISE) — 4-AJANLI OTONOM KURUMSAL DENETİM AKIŞI
+----------------------------------------------------------------------------------------------------
+* Kullanım Amacı: Kurumun kıdemli analisti; hem uluslararası standartları, hem firmanın yüklenen özel 
+  RAG politika belgelerini hem de geçmiş projelerin deneyimlerini (Lessons Learned) çapraz denetime 
+  alan tam otonom 4-Ajanlı denetimi, mülakatı, 5-boyutlu skorlamayı ve Kanban takibini çalıştırır.
+
+[AKIŞ ŞEMASI VE KOD TAKİBİ — ADIM ADIM]:
+
+   +----------------------------------------------------------------------------------------+
+   | ADIM 1: KURUMSAL PROFİL SEÇİMİ VE RAG DOKÜMAN YÜKLEME (Frontend -> RagDocUploader.jsx) |
+   +----------------------------------------------------------------------------------------+
+   * Kullanıcı üst Navbar'dan "Caner Kapov (Yazılım / Bilgi Teknolojileri)" profilini seçer.
+   * Proje Formu: "Finansal ERP Bulut Geçiş Projesi" | Teknoloji: "React, Node.js, PostgreSQL, AWS S3".
+   * Standartlar: [x] ISO 31000  [x] OWASP Top 10  [x] ISO 27001  [x] NIST CSF 2.0 seçilir.
+   * RAG Yükleyici: Firmanın "Kurumsal_Veri_Güvenligi_Politikasi_2026.docx" dosyası arayüzden yüklenir.
+        │
+        ├─> POST /api/agents/docs (Multer interceptor dosyayı alır)
+        ├─> documentParser.js belgedeki metni okur -> Prisma ORM: `KnowledgeDocument.create()` ile SQLite DB'ye kaydeder.
+        │
+        ▼
+   +----------------------------------------------------------------------------------------+
+   | ADIM 2: ÇOKLU AJAN AŞAMA 1 (Orchestrator -> Profiler + Gap Analyzer + Interviewer)     |
+   +----------------------------------------------------------------------------------------+
+   * Kullanıcı buton: [🤖 4 Ajanlı Yapay Zekayı Çalıştır (Aşama 1)] tıklar.
+   * HTTP POST /api/agents/step1 -> agentController.js -> agentOrchestrator.js :: startProjectAnalysis() tetiklenir.
+
+   [🤖 AGENT 1 ÇALIŞIR — profilerAgent.js]:
+   - Prisma ORM üzerinden `User` tablosunu ve o kullanıcının geçmişte tamamladığı `Project` kayıtlarını sorgular.
+   - Çıktı Hafızası: "Bu analistin önceki bulut geçiş projesinde (ID: #402) 'IAM Yetki Sızıntısı' ve 'Bütçe Aşımı' yaşanmıştır. Bu projede de dikkat edilmelidir!"
+
+   [🤖 AGENT 2 ÇALIŞIR — gapAnalyzerAgent.js & ragEngine.js]:
+   - ragEngine.js, "AWS S3, PostgreSQL" kelimelerini tarayarak hem `standards.json` (NIST & OWASP) kurallarını hem de DB'ye az önce yüklenen kurumsal politika dokümânını bağlama (Context) çeker.
+   - Agent 2 Gemini modeline bu bağlamla istek atar.
+   - Çıktı: 3 Adet Kritik Mimari Kör Nokta (Gap suggestion) üretilir:
+     1. "AWS S3 Public Access ve Kovan Şifreleme Eksikliği (Kurum Politikası Madde 4 İhlali)"
+     2. "PostgreSQL Veritabanı Yedekleme (DR/Restore) Testlerinin Planlanmaması (COBIT DSS04 İhlali)"
+     3. "Kritik Cloud Mimarı Rolünde Tekil Personel Bağımlılığı - Single Point of Failure (PMBOK İhlali)"
+
+   [🤖 AGENT 3 ÇALIŞIR — interviewerAgent.js]:
+   - Agent 2'nin bulduğu bulguları inceleyip projedeki gri alanları netleştirmek için 3 Adet Etkileşimli Mülakat Sorusu üretir.
+   - Çıktı: Her soru için A, B, C şeklinde tıklanabilir hazır yanıt şıkları döndürülür.
+        │
+        ▼
+   +----------------------------------------------------------------------------------------+
+   | ADIM 3: ETKİLEŞİMLİ MÜLAKAT SOHBETİ (Frontend -> AiInterviewChat.jsx)                  |
+   +----------------------------------------------------------------------------------------+
+   * Arayüzde Agent 3'ün sohbet penceresi açılır.
+   * Soru 1: "AWS S3 kovanlarında statik verileri şifrelemek için KMS mi yoksa AES-256 mı kullanacaksınız?"
+   * Kullanıcı butonla yanıtlar: [👉 B) AWS KMS Kullanarak Yönetilen Müşteri Anahtarları ile Şifreleme Yapılacak].
+   * Tüm 3 soru yanıtlandığında kullanıcı buton: [🚀 Yanıtları Gönder ve 5-Boyutlu Skorlamayı Başlat (Aşama 2)] tıklar.
+        │
+        ▼
+   +----------------------------------------------------------------------------------------+
+   | ADIM 4: ÇOKLU AJAN AŞAMA 2 (5-Boyutlu Skorlama & Kurumsal Hafızaya Kayıt)             |
+   +----------------------------------------------------------------------------------------+
+   * HTTP POST /api/agents/step2 -> agentOrchestrator.js :: finalizeScoringAndMitigations() tetiklenir.
+
+   [🤖 AGENT 4 ÇALIŞIR — scorerAgent.js]:
+   - Kullanıcının orijinal riskleri, Agent 2'nin onaylanan kör noktaları ve Agent 3'ün mülakat yanıtları tek bir potada birleştirilir.
+   - Her risk için 5-Boyutlu Puanlama (Olasılık, Finansal, Operasyonel, İtibar, Algılanabilirlik) yapılır.
+   - Her risk için sorumlular (Örn. Siber Güvenlik Mimarı), takvim hedefleri (Örn. 30.08.2026) ve kalıntı risk düşüşü içeren çözüm önlemleri (Mitigations) planlanır.
+   - PRISMA TRANSACTION İLE DB'YE YAZMA:
+     `prisma.project.create({ data: { ..., risks: { create: [...] }, mitigations: { create: [...] } } })`
+     işlemi ile proje, tüm risk maddeleri ve Kanban kartları ilişkisel olarak SQLite (`dev.db`) veritabanına kalıcı olarak işlenir!
+        │
+        ▼
+   +----------------------------------------------------------------------------------------+
+   | ADIM 5: 360° TEHDİT RADARI, CANLI KANBAN PANOSU VE ENTERPRISE RAPOR AKIŞI              |
+   +----------------------------------------------------------------------------------------+
+   * Frontend: App.jsx veritabanına yazılan projenin detaylarını ekrana yansıtır.
+   * 360° Tehdit Radarı (`EnterpriseRiskMatrix.jsx`): Recharts üzerinde projenin 5 boyutlu (Olasılık, Finansal, Operasyonel, İtibar, Algılanabilirlik) radar grafiğini ve ham skor vs kalıntı skor bar grafiğini çizer.
+   * Canlı Kanban Panosu (`MitigationKanban.jsx`):
+     - Yapay zekanın ürettiği önlem kartları "Beklemede (To-Do)" sütununda listelenir.
+     - Kullanıcı bir kartı sürükleyip "Tamamlandı (Done)" sütununa bıraktığında:
+       -> HTTP PUT /api/projects/:id/mitigation/:mitId tetiklenir.
+       -> Veritabanında kartın durumu güncellenir ve projenin canlı kalıntı risk skoru arayüzde anlık olarak düşer!
+   * Kurumsal Rapor İndiriciler (Word, PDF, Excel):
+     - Kullanıcı [📝 Kurumsal Word (.docx) Raporu Al] butonuna tıklar.
+     - GET /api/reports/docx/:projectId -> docxEnterpriseService.js kapaklı, yönetici özetli, 5 boyutlu risk tablolu ve mülakat dökümlü belgeyi oluşturup istemciye stream eder!
+     - Aynı şekilde [📑 Kurumsal PDF (.pdf)] ve [📊 Sekmeli Excel (.xlsx)] çalışma kitapları tek tıkla üretilir.
+
+
+====================================================================================================
+BÖLÜM 5: KOMUT SATIRI VE ÇALIŞTIRMA KILAVUZU (CLI COMMANDS FOR DEVELOPERS)
+====================================================================================================
+
+* Büyük Versiyon (Enterprise Edition) Çalıştırma Komutları:
+  1. Backend (Terminal 1 — Port 5000):
+     cd C:\Users\kapov\Desktop\FirmaProjeler\ProjeBuyukVersiyon\BuyukVersiyon\backend
+     npm start
+     # (veya geliştirme modunda: npm run dev)
+
+  2. Frontend (Terminal 2 — Port 3000):
+     cd C:\Users\kapov\Desktop\FirmaProjeler\ProjeBuyukVersiyon\BuyukVersiyon\frontend
+     npm run dev
+     # (Tarayıcıda http://localhost:3000 açılır)
+
+* Küçük Versiyon (MVP) Çalıştırma Komutları:
+  1. Backend:  cd .../KucukVersiyon/backend && npm start   (Port 5000)
+  2. Frontend: cd .../KucukVersiyon/frontend && npm run dev (Port 5173)
+
+====================================================================================================
+[SON] Antigravity RiskAI © 2026 — Kurumsal Yapay Zeka Risk, Tehdit ve Denetim Yönetim Mimarisi
+====================================================================================================

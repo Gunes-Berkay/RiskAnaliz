@@ -1,0 +1,18 @@
+{
+  "standard": "ISO 31000:2018",
+  "title": "Risk Management - Guidelines",
+  "principles": [
+    "Değer yaratma ve koruma (Value creation and protection)",
+    "Bütünleşik (Integrated) ve yapılandırılmış (Structured) yaklaşım",
+    "Özelleştirilmiş (Customized) ve kapsayıcı (Inclusive)",
+    "Dinamik ve değişime duyarlı (Dynamic and iterative)",
+    "En iyi mevcut bilgiye dayalı (Best available information)"
+  ],
+  "framework": {
+    "identification": "Mümkün olan tüm risk kaynaklarını, olayları ve potansiyel sonuçları belirleyin.",
+    "analysis": "Riskin olasılığını (Likelihood: 1-5) ve etkisini (Impact: 1-5) değerlendirerek risk skorunu (Score = Likelihood * Impact) bulun.",
+    "evaluation": "Hesaplanan skora göre riski sınıflandırın: 1-5 Düşük, 6-12 Orta, 13-25 Kritik/Yüksek.",
+    "treatment": "Her risk için uygun müdahale stratejisini belirleyin: Kaçınma (Avoid), Azaltma (Reduce), Transfer Etme (Transfer), Kabul Etme (Accept)."
+  },
+  "guidelines_for_llm": "ISO 31000 standardına göre bir risk analizi yaparken, risk ifadeleri somut bir nedene ve olası bir sonuca dayanmalıdır (Örn: 'X sebebiyle Y olayının gerçekleşmesi ve bunun sonucunda Z etkisinin oluşması'). Tüm risklere mutlaka önleyici (preventive) ve düzeltici/sarıcı (reactive) çözüm önerileri sunulmalıdır."
+}

@@ -1,0 +1,71 @@
+{
+  "iso31000": {
+    "title": "ISO 31000:2018 Kurumsal Risk Yönetimi Standardı",
+    "description": "Kuruluşların riskleri tanımlama, değerlendirme, iyileştirme ve sürekli izleme prensiplerini belirleyen uluslararası standart.",
+    "corePrinciples": [
+      "Değer yaratma ve koruma: Risk yönetimi, hedeflere ulaşılmasını ve performansın artırılmasını sağlar.",
+      "Karar alma sürecinin parçası: Belirsizliğin ele alınmasına yardım eder.",
+      "Sistemli, yapılandırılmış ve zamanında: Etkin ve tutarlı sonuçlar üretir."
+    ],
+    "processSteps": [
+      { "step": "Kapsam, Bağlam ve Kriterlerin Belirlenmesi", "detail": "Projenin iç ve dış parametreleri ile risk iştahının tanımlanması." },
+      { "step": "Risk Değerlendirmesi (Risk Assessment)", "detail": "Risklerin tanımlanması, analiz edilmesi (Olasılık x Etki) ve önceliklendirilmesi." },
+      { "step": "Risk İyileştirme (Risk Treatment)", "detail": "Riskten kaçınma, riski azaltma (mitigation), transfer etme veya kabullenme stratejileri." },
+      { "step": "İzleme ve Gözden Geçirme", "detail": "Kontrollerin sürekliliğinin denetlenmesi ve kalıntı riskin izlenmesi." }
+    ],
+    "keywords": ["iso31000", "risk yönetimi", "kapsam", "bağlam", "iyileştirme", "olabilirlik", "etki", "kalıntı risk"]
+  },
+  "iso27001": {
+    "title": "ISO/IEC 27001 Bilgi Güvenliği Yönetim Sistemi",
+    "description": "Bilgi varlıklarının gizlilik (Confidentiality), bütünlük (Integrity) ve erişilebilirlik (Availability) - CIA üçlüsü çerçevesinde korunması standardı.",
+    "controls": [
+      { "id": "A.5", "name": "Bilgi Güvenliği Politikaları", "rule": "Politikalar yönetim tarafından onaylanmalı ve çalışanlara duyurulmalıdır." },
+      { "id": "A.9", "name": "Erişim Kontrolü (Access Control)", "rule": "Kullanıcı erişimleri en az ayrıcalık (least privilege) ve bilmesi gereken (need-to-know) prensibine dayanmalıdır." },
+      { "id": "A.12", "name": "İşletim Güvenliği (Operations Security)", "rule": "Zararlı yazılımlardan korunma, düzenli yedekleme (backup) ve loglama (logging) mekanizmaları zorunludur." },
+      { "id": "A.14", "name": "Sistem Edinimi, Geliştirme ve Bakımı", "rule": "Yazılım geliştirme yaşam döngüsünde (SDLC) güvenli kodlama (secure coding) kuralları uygulanmalıdır." }
+    ],
+    "keywords": ["iso27001", "bilgi güvenliği", "cia", "erişim kontrolü", "loglama", "yedekleme", "gizlilik", "bütünlük"]
+  },
+  "owaspTop10": {
+    "title": "OWASP Top 10 Siber Güvenlik Zafiyetleri (2025)",
+    "description": "Web ve API uygulamalarındaki en kritik 10 güvenlik açığı ve standart çözüm yöntemleri.",
+    "vulnerabilities": [
+      { "code": "A01", "name": "Broken Access Control (Kırık Erişim Kontrolü)", "mitigation": "Yetkilendirme kontrolleri sunucu tarafında uygulanmalı, IDOR zafiyetleri ve CORS izinleri kısıtlanmalıdır." },
+      { "code": "A02", "name": "Cryptographic Failures (Şifreleme Hataları)", "mitigation": "TLS 1.3/HTTPS kullanımı zorunlu olmalı, hassas veriler AES-256 ve Argon2 id ile şifrelenmelidir." },
+      { "code": "A03", "name": "Injection (Enjeksiyon Zafiyetleri - SQLi / XSS)", "mitigation": "Parametreli sorgular (Prepared Statements / ORM) ve girdi doğrulama (input sanitization) uygulanmalıdır." },
+      { "code": "A05", "name": "Security Misconfiguration (Güvenlik Yapılandırma Hatası)", "mitigation": "AWS S3/Cloud storage public access kapatılmalı, gereksiz HTTP metodları engellenmeli ve güvenlik başlıkları (HSTS, CSP) eklenmelidir." },
+      { "code": "A07", "name": "Identification and Authentication Failures", "mitigation": "Çok faktörlü doğrulama (MFA/2FA) zorunlu kılınmalı ve brute-force denemeleri için Rate Limiting uygulanmalıdır." },
+      { "code": "A09", "name": "Security Logging and Monitoring Failures", "mitigation": "Tüm oturum açma ve yetki hataları merkezi SIEM/Log sistemine aktarılmalı, anlık uyarılar ayarlanmalıdır." }
+    ],
+    "keywords": ["owasp", "sql injection", "xss", "cors", "idor", "s3", "rate limiting", "jwt", "şifreleme", "mfa", "2fa"]
+  },
+  "pmbok": {
+    "title": "PMBOK 7. Baskı Proje Yönetim Performans Alanları",
+    "description": "Proje teslim, planlama, ekip yönetimi, bütçe ve belirsizlik (risk) performans alanları.",
+    "performanceDomains": [
+      { "domain": "Ekip ve Paydaş Yönetimi", "riskRule": "Kritik teknik rollerde tekil personel bağımlılığı (Single Point of Failure) engellenmeli, cross-training planlanmalıdır." },
+      { "domain": "Planlama ve Takvim (Schedule)", "riskRule": "Gerçekçi olmayan takvimler için kritik yol (Critical Path) analizi yapılmalı ve %15 zaman tamponu (buffer) eklenmelidir." },
+      { "domain": "Belirsizlik ve Risk Yönetimi", "riskRule": "Tehditler için azaltma (mitigation), fırsatlar için değerlendirme planı oluşturulmalı ve risk kaydı sürekli güncellenmelidir." }
+    ],
+    "keywords": ["pmbok", "proje yönetimi", "single point of failure", "personel bağımlılığı", "takvim", "bütçe", "kritik yol"]
+  },
+  "cobit": {
+    "title": "COBIT 2019 IT Kurumsal Yönetişim Çerçevesi",
+    "description": "Bilgi teknolojileri süreçlerinin kurumsal iş hedefleriyle uyumlaştırılması standardı.",
+    "rules": [
+      { "rule": "APO12 (Risklerin Yönetilmesi)", "detail": "IT riskleri kurumsal risk iştahı (risk appetite) doğrultusunda periyodik olarak raporlanmalıdır." },
+      { "rule": "DSS04 (Sürekliliğin Yönetilmesi)", "detail": "İş süreklilik planları (BCP) ve Felaket Kurtarma (DR) mimarileri test edilmelidir." }
+    ],
+    "keywords": ["cobit", "it yönetişim", "bcp", "disaster recovery", "felaket kurtarma", "iş sürekliliği"]
+  },
+  "nist": {
+    "title": "NIST Cybersecurity Framework (CSF 2.0)",
+    "description": "Siber saldırıları tanımlama, koruma, algılama, müdahale ve kurtarma (Identify, Protect, Detect, Respond, Recover) fonksiyonları.",
+    "functions": [
+      { "name": "Protect (Koruma)", "action": "Kimlik yönetimi, erişim kontrolü, veri şifreleme ve güvenlik farkındalık eğitimleri." },
+      { "name": "Detect (Algılama)", "action": "Anomali ve olay tespiti, sürekli güvenlik izleme (SOC)." },
+      { "name": "Recover (Kurtarma)", "action": "Yedeklerden sistem geri dönme (Restore) planlarının yürütülmesi." }
+    ],
+    "keywords": ["nist", "csf", "soc", "siem", "restore", "anomali", "müdahale"]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "ontology_version": "1.0",
+  "description": "Projenin departman, tür ve teknolojilerine göre kontrol edilmesi gereken zorunlu risk ağacı.",
+  "department_mappings": {
+    "Yazılım / Bilgi Teknolojileri": ["Technical", "Security", "Infrastructure", "Development", "Project Management"],
+    "Finans / Muhasebe": ["Financial", "Legal", "Compliance", "Security", "Data Integrity"],
+    "Üretim / Lojistik": ["Operational", "Supply Chain", "Safety", "Equipment Maintenance", "Time/Schedule"],
+    "İnsan Kaynakları / Yönetim": ["Human Resources", "Communication", "Legal/KVKK", "Retention"],
+    "Diğer": ["Operational", "Financial", "Time/Schedule"]
+  },
+  "technology_checks": {
+    "react": {
+      "category": "Technical / Frontend Security",
+      "potential_risks": [
+        "XSS (Cross-Site Scripting) saldırıları ve güvensiz DOM manipülasyonu (dangerouslySetInnerHTML)",
+        "İstemci tarafı state yönetiminde hassas verilerin (token, şifre) saklanması",
+        "Büyük bundle boyutu ve yavaş sayfa yüklenme performansı"
+      ]
+    },
+    "node": {
+      "category": "Technical / Backend & API Security",
+      "potential_risks": [
+        "Rate limiting / DoS koruması eksikliği",
+        "Asenkron hata yakalama (Unhandled Promise Rejection) sebebiyle sunucu çökmesi",
+        "Bağımlılık (npm) paket zafiyetleri ve güvensiz ortam değişkenleri (.env) saklama"
+      ]
+    },
+    "database": {
+      "keywords": ["sql", "mongo", "postgres", "mysql", "veritabanı", "database", "oracle"],
+      "category": "Infrastructure / Data Security",
+      "potential_risks": [
+        "Düzenli otomatik yedekleme (Backup) ve felaket kurtarma (Disaster Recovery) planı eksikliği",
+        "SQL/NoSQL enjeksiyon zafiyetleri ve eksik girdi doğrulaması",
+        "İndeksleme eksikliği sebebiyle büyük veride sorgu performansının çökmesi (Slow query), veritabanı bağlantı havuzu (Connection pool) tükenmesi"
+      ]
+    },
+    "cloud": {
+      "keywords": ["aws", "azure", "gcp", "bulut", "docker", "kubernetes", "sunucu", "server"],
+      "category": "Infrastructure / DevOps",
+      "potential_risks": [
+        "Beklenmeyen bulut trafik ve ölçeklenme maliyetleri (Budget Overrun)",
+        "Yanlış yapılandırılmış bulut izinleri (IAM) veya genel erişime açık depolama (S3 bucket vb.)",
+        "Kesintisiz hizmet (High Availability) ve yük dengesi (Load Balancing) eksikliği"
+      ]
+    },
+    "general_software": {
+      "category": "Project Management & Quality",
+      "potential_risks": [
+        "Otomatik testlerin (Unit/Integration Test) yetersizliği ve kod kalitesinde düşüş",
+        "Dokümantasyon eksikliği ve tek kişiye bağımlılık (Bus Factor)",
+        "Gereksinimlerin belirsiz olması ve proje teslim süresinin uzaması"
+      ]
+    }
+  }
+}

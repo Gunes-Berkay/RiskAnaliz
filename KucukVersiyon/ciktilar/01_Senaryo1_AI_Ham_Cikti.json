@@ -1,0 +1,33 @@
+{
+  "scenario": "Scenario 1",
+  "projectName": "Akıllı E-Ticaret Ödeme ve Stok Modülü",
+  "summary": "Kullanıcı tarafından iletilen veritabanı kilitlenmesi ve ödeme zaman aşımı riskleri, ISO 31000 standartlarına uygun olarak neden-sonuç ilişkisi çerçevesinde düzenlenmiş, imla ve teknik ifade kalitesi profesyonelleştirilmiştir.",
+  "risks": [
+    {
+      "id": "R01",
+      "name": "Yüksek Trafik Dönemlerinde Veritabanı Kilitlenmesi ve Kesinti Riski",
+      "category": "Teknik",
+      "description": "Yoğun kampanya dönemlerinde artan anlık sorgu trafiği ve bağlantı yükü sebebiyle veritabanının kilitlenmesi veya çökmesi, bunun sonucunda sistem genelinde hizmet kesintisi ve sipariş süreçlerinin aksaması.",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "mitigation": [
+        "Veritabanı bağlantı havuzu (connection pool) ve sorgu indeksleme yapılandırmalarının optimize edilmesi.",
+        "Yüksek trafik anlarında veritabanı yükünü hafifletmek amacıyla Redis tabanlı önbellekleme (caching) ve okuma replikası (read-replica) mimarisinin uygulanması."
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "3D Secure Ödeme Entegrasyonunda Zaman Aşımı ve Sipariş Verisi Kaybı Riski",
+      "category": "Teknik",
+      "description": "Kredi kartı ödeme adımlarında 3D Secure entegrasyonu esnasında yaşanabilecek zaman aşımları (timeout) sebebiyle doğrulama yanıtının alınamaması ve bunun sonucunda sipariş durum verilerinin kaybolması.",
+      "likelihood": 3,
+      "impact": 4,
+      "score": 12,
+      "mitigation": [
+        "Ödeme süreçlerinde asenkron durum doğrulama (webhook/retry) ve idempotent işlem mimarisinin kurulması.",
+        "Zaman aşımına uğrayan işlemler için kullanıcıyı bilgilendiren ve siparişi güvenli taslak durumuna alan gelişmiş hata yakalama mekanizmalarının entegre edilmesi."
+      ]
+    }
+  ]
+}

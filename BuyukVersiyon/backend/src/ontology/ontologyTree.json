@@ -1,0 +1,126 @@
+{
+  "version": "2.0-Enterprise",
+  "name": "Antigravity RiskAI Genişletilmiş Risk Ontolojisi",
+  "categories": [
+    {
+      "id": "CAT-TECH",
+      "name": "Yazılım ve Altyapı (Software & Infrastructure)",
+      "subcategories": [
+        {
+          "name": "Veritabanı ve Performans",
+          "keywords": ["database", "veritabanı", "sql", "postgresql", "mysql", "mongodb", "deadlock", "kilitlenme", "sorgu", "yavaşlama"],
+          "typicalRisks": [
+            "Yoğun trafik anında veritabanı bağlantı havuzunun (connection pool) tükenmesi veya kilitlenme (deadlock) yaşanması.",
+            "Eksik veya hatalı indeksleme nedeniyle sorgu yanıt sürelerinin artması ve sistemin yavaşlaması."
+          ]
+        },
+        {
+          "name": "API ve Mikroservisler",
+          "keywords": ["api", "rest", "graphql", "microservice", "mikroservis", "gateway", "timeout", "zaman aşımı"],
+          "typicalRisks": [
+            "Mikroservisler arası senkron iletişimde zaman aşımı (timeout) veya zincirleme arıza (cascading failure) yaşanması.",
+            "API Gateway üzerinde yük dengeleme ve devre kesici (circuit breaker) mekanizmalarının bulunmaması."
+          ]
+        },
+        {
+          "name": "Önbellek (Cache) ve Senkronizasyon",
+          "keywords": ["redis", "memcached", "cache", "önbellek", "race condition", "senkronizasyon", "tutarsızlık"],
+          "typicalRisks": [
+            "Redis veya önbellek katmanı ile ana veritabanı arasında eşzamanlı işlemlerde yarış durumu (Race Condition) ve veri tutarsızlığı yaşanması."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CAT-SEC",
+      "name": "Siber Güvenlik ve Kimlik Yönetimi (Cybersecurity & IAM)",
+      "subcategories": [
+        {
+          "name": "Bulut Depolama ve Erişim Yetkileri",
+          "keywords": ["s3", "bucket", "aws", "azure blob", "cloud", "public access", "iam", "yetki", "sızıntı"],
+          "typicalRisks": [
+            "AWS S3 veya bulut depolama kovanlarının hatalı yapılandırılması (public access) sonucu gizli belgelerin veya logların sızdırılması.",
+            "IAM rollerinin en az yetki (least privilege) prensibi yerine geniş yetkilerle tanımlanması."
+          ]
+        },
+        {
+          "name": "Kimlik Doğrulama ve Oturum Güvenliği",
+          "keywords": ["auth", "jwt", "token", "oauth", "mfa", "2fa", "brute force", "rate limit", "dos", "ddos"],
+          "typicalRisks": [
+            "Oturum açma ve ödeme API uç noktalarında Rate Limiting bulunmaması nedeniyle brute-force veya DoS saldırılarına maruz kalınması.",
+            "Kritik yönetici veya operasyon panellerinde Çok Faktörlü Doğrulama (MFA/2FA) kullanılmaması."
+          ]
+        },
+        {
+          "name": "Veri Şifreleme ve Gizlilik",
+          "keywords": ["şifreleme", "crypto", "ssl", "tls", "https", "hash", "aes", "pci-dss"],
+          "typicalRisks": [
+            "Hassas müşteri verilerinin (şifre, kredi kartı, kimlik) veritabanında düz metin (plain text) veya zayıf algoritmalarla saklanması."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CAT-OPS",
+      "name": "Operasyonel Süreklilik ve Felaket Kurtarma (Business Continuity & DR)",
+      "subcategories": [
+        {
+          "name": "Yedekleme ve Felaket Kurtarma (DR)",
+          "keywords": ["backup", "yedek", "disaster recovery", "felaket kurtarma", "snapshot", "restore", "multi-az", "bcp"],
+          "typicalRisks": [
+            "Veritabanı ve sunucular için otomatik yedekleme (backup/snapshot) ve Multi-AZ felaket kurtarma senaryolarının kurgulanmamış olması.",
+            "Alınan yedeklerin geri dönme (restore) testlerinin yapılmaması nedeniyle kriz anında yedeklerin çalışmaması."
+          ]
+        },
+        {
+          "name": "Loglama, SIEM ve Anomali Tespiti",
+          "keywords": ["log", "siem", "soc", "izleme", "monitoring", "prometheus", "grafana", "alarm"],
+          "typicalRisks": [
+            "Sistem hatalarının ve siber güvenlik ihlallerinin merkezi bir Log/SIEM sisteminde toplanmaması ve canlı alarm mekanizması eksikliği."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CAT-MGMT",
+      "name": "Proje Yönetimi ve İnsan Kaynakları (PM & HR)",
+      "subcategories": [
+        {
+          "name": "Personel Bağımlılığı ve Yetkinlik",
+          "keywords": ["devops", "proje müdürü", "personel", "single point of failure", "bağımlılık", "cross-training", "ekip"],
+          "typicalRisks": [
+            "Kritik teknik konularda (örn. DevOps, bulut altyapısı) tekil personel bağımlılığı (Single Point of Failure) yaşanması ve yedek personel olmaması.",
+            "Takım üyeleri arasında bilgi transferi (cross-training) ve dokümantasyon yapılmaması."
+          ]
+        },
+        {
+          "name": "Takvim ve Bütçe Yönetimi",
+          "keywords": ["takvim", "schedule", "deadline", "bütçe", "gecikme", "maliyet", "kritik yol"],
+          "typicalRisks": [
+            "Proje takviminde belirsizlikler için zaman tamponu (buffer) bırakılmaması ve kritik yol (critical path) gecikmelerinin tüm yayını ertelemesi."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CAT-LEGAL",
+      "name": "Hukuksal, KVKK ve Mevzuat Uyumluluğu (Legal & Compliance)",
+      "subcategories": [
+        {
+          "name": "KVKK ve GDPR Uyumluluğu",
+          "keywords": ["kvkk", "gdpr", "kişisel veri", "gizlilik sözleşmesi", "aydınlatma metni", "izin"],
+          "typicalRisks": [
+            "Kullanıcıların kişisel verilerinin (ip adresi, lokasyon, kimlik) KVKK/GDPR açık rıza ve aydınlatma metinlerine aykırı işlenmesi veya yurt dışı sunucularda saklanması."
+          ]
+        },
+        {
+          "name": "Finansal ve Standart Uyumluluk",
+          "keywords": ["pci-dss", "iso27001", "lisans", "3. parti", "sözleşme", "sla"],
+          "typicalRisks": [
+            "Ödeme sistemleri entegrasyonunda PCI-DSS uyumluluk standartlarının ihlal edilmesi ve 3. parti hizmet kesintilerinde SLA yaptırımı bulunmaması."
+          ]
+        }
+      ]
+    }
+  ]
+}

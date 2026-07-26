@@ -1,0 +1,27 @@
+{
+  "standard": "PMBOK Guide / Agile Project Risk Management",
+  "title": "Project Management Body of Knowledge - Project Risk Management",
+  "categories": [
+    {
+      "name": "Time / Schedule Risks (Zaman ve Takvim Riskleri)",
+      "description": "Proje teslim sürelerinin uzaması, bağımlılıkların gecikmesi, zaman tahmini hataları.",
+      "mitigations": ["Kritik yol analizi (Critical Path), sprint bazlı teslimatlar, buffer (pay) süreleri ekleme."]
+    },
+    {
+      "name": "Budget / Financial Risks (Bütçe ve Maliyet Riskleri)",
+      "description": "Beklenmeyen donanım/bulut/lisans maliyetleri, bütçe aşımı, döviz kurları dalgalanması.",
+      "mitigations": ["Düzenli bütçe takibi, bulut maliyet alarmları (AWS Budget / Azure Cost Management), alternatif lisanslama stratejileri."]
+    },
+    {
+      "name": "Resource / Human Resources Risks (İnsan Kaynakları ve Kaynak Riskleri)",
+      "description": "Kilit personelin projeden ayrılması, takım içi yetkinlik eksikliği (know-how eksikliği), iletişim kopukluğu.",
+      "mitigations": ["Dokümantasyona önem verme (Bus factor azaltma), yedekleme planları, eşli kodlama (pair programming) ve eğitimler."]
+    },
+    {
+      "name": "Scope Creep (Kapsam Kayması Riskleri)",
+      "description": "Gereksinimlerin süreç içinde sürekli kontrolsüzce değişmesi veya genişlemesi.",
+      "mitigations": ["Net değişim yönetimi (Change Management) süreci, kapsam sözleşmesi, önceliklendirme matrisi (MoSCoW)."]
+    }
+  ],
+  "guidelines_for_llm": "Tüm projeler teknik detaylardan bağımsız olarak PMBOK standardına göre zaman, bütçe, kaynak ve kapsam riskleri taşır. Proje büyüklüğüne ve takım kişi sayısına göre bu operasyonel ve yönetsel riskleri gözden kaçırmadan değerlendirin."
+}
